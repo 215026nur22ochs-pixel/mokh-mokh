@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق مخ مخ - تحدي المشاهير</title>
+    <style>
+        /* تصميم الواجهة - ألوان مخ مخ */
+        :root {
+            --bg-color: #0f0c29;
+            --accent-color: #ff0055;
+            --board-bg: #16213e;
+        }
+
+        body { 
+            background: var(--bg-color); 
+            color: white; 
+            text-align: center; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .header h1 { 
+            font-size: 2.2rem; 
+            color: #ffd700; 
+            text-shadow: 0 0 15px var(--accent-color); 
+        }
+
+        /* حاوية اللعبة - المربعات المبعثرة */
+        #puzzle-board { 
+            position: relative; 
+            width: 320px; 
+            height: 320px; 
+            margin: 20px auto; 
+            background: var(--board-bg);
+            border: 4px solid var(--accent-color);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.5);
+        }
+
+        .piece {
+            position: absolute;
+            width: 32px; 
+            height: 32px; /* تقطيع لـ 100 قطعة للتعقيد */
+            border: 0.2px solid rgba(255,255,255,0.1);
+            background-size: 320px 320px;
+            transition: transform 0.3s;
+        }
+
+        /* الأزرار */
+        .controls { margin-top: 25px; }
+        
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: 0.2s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        input[type="file"] { display: none; }
+        
+        .upload-label {
+            display: inline-block;
+            background: #4ecc71;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🧠 مـخ مـخ</h1>
+        <p>قسم: من هو المشهور؟</p>
+    </div>
+
+    <label for="image-input" class="upload-label">📸 اختر صورة من الاستوديو</label>
+    <input type="file" id="image-input" accept="image/*">
+
+    <div id="puzzle-board">
+        <p style="margin-top: 140px; color: #aaa;">ارفع صورة لتبدأ اللخبطة...</p>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="location.reload()">إعادة اللعبة 🔄</button>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('image-input');
+        const board = document.getElementById('puzzle-board');
+
+        imageInput.onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    generatePuzzle(event.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        function generatePuzzle(imgSrc) {
+            board.innerHTML = ""; // مسح اللوحة
+            const size = 10; // 10x10 قطع
+            const pieceDim = 32;
+
+            for (let i = 0; i < size * size; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'piece';
+                piece.style.backgroundImage = `url(${imgSrc})`;
+                
+                // تحديد مكان القطعة الأصلي من الصورة
+                const row = Math.floor(i / size);
+                const col = i % size;
+                piece.style.backgroundPosition = `-${col * pieceDim}px -${row * pieceDim}px`;
+
+                // لخبطة عشوائية في المكان والزاوية (نظام مخ مخ)
+                const randX = Math.random() * (320 - pieceDim);
+                const randY = Math.random() * (320 - pieceDim);
+                const randRotate = Math.random() * 360;
+
+                piece.style.left = `${randX}px`;
+                piece.style.top = `${randY}px`;
+                piece.style.transform = `rotate(${randRotate}deg)`;
+
+                board.appendChild(piece);
+            }
+        }
+    </script>
+</body>
+</html>
